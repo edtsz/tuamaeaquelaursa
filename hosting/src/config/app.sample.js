@@ -1,5 +1,6 @@
 export const hostingConfig = {
-  suffix: '@${your_domain}'
+  suffix: '@${your_domain}',
+  turnstileSiteKey: ''
 };
 
 export const firebaseConfig = {
