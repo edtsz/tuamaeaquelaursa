@@ -1,7 +1,14 @@
 <template>
   <section class="message-list">
-    <div class="no-messages" v-if="loader">
+    <div class="no-messages" v-if="turnstileRequired && !turnstileVerified">
+      <p>Conclua a verificação de segurança para carregar seus emails.</p>
+    </div>
+    <div class="no-messages" v-else-if="loader">
       <p>Tua mãe, aquela ursa foi buscar as correspondências para você.</p>
+    </div>
+    <div class="no-messages" v-else-if="messagesError">
+      <p>{{messagesError}}</p>
+      <button class="retry-button" type="button" v-on:click="retryMessages">Tentar novamente</button>
     </div>
     <div v-else>
       <div class="all-messages" v-if="messages.length > 0">
@@ -24,7 +31,7 @@
   export default {
     name: 'MessageList',
     computed: {
-      ...mapState([ 'loader' ]),
+      ...mapState([ 'loader', 'messagesError', 'turnstileRequired', 'turnstileVerified' ]),
       ...mapGetters(['messages'])
     },
     beforeMount() {
@@ -34,6 +41,9 @@
     },
     methods: {
       ...mapActions(['hydrate_messages']),
+      retryMessages() {
+        this.hydrate_messages(this.$route.params);
+      },
       fancy_date( date ) {
         let cur_date = new Date();
         let msg_date = new Date( date );
@@ -72,6 +82,21 @@
   .no-messages {
     padding: 1rem;
     text-align: center;
+  }
+  .retry-button {
+    margin-top: .5rem;
+    padding: .65rem 1rem;
+    border: 0;
+    border-radius: .35rem;
+    background: $cta-base;
+    color: $cta-base-text;
+    cursor: pointer;
+    font: inherit;
+
+    &:hover, &:focus {
+      background: $cta-hover;
+      color: $cta-hover-text;
+    }
   }
   .the-message {
     position: relative;

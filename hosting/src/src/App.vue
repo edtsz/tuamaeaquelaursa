@@ -1,6 +1,7 @@
 <template>
   <div :class="['global-app', current_page]">
     <global-header />
+    <GlobalTurnstile />
     <router-view class="global-content" />
     <global-footer />
   </div>
@@ -13,10 +14,11 @@
 
   import GlobalHeader from '@/components/global/GlobalHeader';
   import GlobalFooter from '@/components/global/GlobalFooter';
+  import GlobalTurnstile from '@/components/global/GlobalTurnstile.vue';
 
   export default {
     name: 'App',
-    components: { GlobalHeader, GlobalFooter },
+    components: { GlobalHeader, GlobalFooter, GlobalTurnstile },
     computed: mapState([ 'current_page' ]),
   }
 </script>

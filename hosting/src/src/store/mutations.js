@@ -16,9 +16,12 @@ export const toggle_loader = (state) => {
 
 export const clear = (state) => {
   state._unsubscribe && state._unsubscribe();
+  state._unsubscribe = null;
   state.messages = [];
   state.message = state.loading;
   state._user_box = null;
+  state.loader = false;
+  state.messagesError = null;
 
   console.info('mutation: cleared');
 }
@@ -30,6 +33,36 @@ export const connect_to_box = (state) => {
   state._user_box = state._db.collection('MAILBOXES').doc(recipient).collection('INBOX').limit(3);
 
   console.info('mutation: connect_to_box');
+}
+
+
+export const loading_messages = (state) => {
+  state.loader = true;
+  state.messagesError = null;
+  state.messages = [];
+}
+
+
+export const messages_loaded = (state) => {
+  state.loader = false;
+  state.messagesError = null;
+}
+
+
+export const messages_failed = (state, message) => {
+  state.loader = false;
+  state.messagesError = message;
+  state._unsubscribe = null;
+}
+
+
+export const set_turnstile_verified = (state, verified) => {
+  state.turnstileVerified = Boolean(verified);
+}
+
+
+export const set_turnstile_error = (state, message) => {
+  state.turnstileError = message;
 }
 
 

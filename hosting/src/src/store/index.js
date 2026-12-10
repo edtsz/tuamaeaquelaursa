@@ -14,31 +14,9 @@ import router from '@/router';
 
 Vue.use(Vuex);
 
-const state = {
-  notFound: {
-    from: 'Tua mãe, aquela ursa',
-    subject: 'Correspondências não encontrada',
-    bodyHtml: '<p><center>nada para exibir<br>¯\\_(ツ)_/¯<center></p>',
-    created_at: Date.now(),
-  },
-  loading: {
-    from: 'Tua mãe, aquela ursa',
-    subject: 'Buscando correspondências',
-    bodyHtml: '<center><pre>...</pre></center>',
-    created_at: Date.now(),
-  },
-  messages: [],
-  message:  {},
-  current_page: null,
-  current_params: null,
-  loader : false,
-  _hosting : hostingConfig,
-  _user_box: null,
-  _unsubscribe: null,
-  _db : firebase.initializeApp(firebaseConfig).firestore(),
-}
+const app = firebase.initializeApp(firebaseConfig);
 
-// Initialize App Check with reCAPTCHA v3
+// Inicializa o Firebase App Check antes de criar o cliente do Firestore.
 if (firebaseConfig.appCheckSiteKey) {
   try {
     if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
@@ -57,6 +35,36 @@ if (firebaseConfig.appCheckSiteKey) {
   }
 }
 
+const turnstileRequired = Boolean(hostingConfig.turnstileSiteKey);
+
+const state = {
+  notFound: {
+    from: 'Tua mãe, aquela ursa',
+    subject: 'Correspondências não encontrada',
+    bodyHtml: '<p><center>nada para exibir<br>¯\\_(ツ)_/¯<center></p>',
+    created_at: Date.now(),
+  },
+  loading: {
+    from: 'Tua mãe, aquela ursa',
+    subject: 'Buscando correspondências',
+    bodyHtml: '<center><pre>...</pre></center>',
+    created_at: Date.now(),
+  },
+  messages: [],
+  message:  {},
+  current_page: null,
+  current_params: null,
+  loader : false,
+  messagesError: null,
+  turnstileRequired,
+  turnstileVerified: !turnstileRequired,
+  turnstileError: null,
+  _hosting : hostingConfig,
+  _user_box: null,
+  _unsubscribe: null,
+  _db : app.firestore(),
+}
+
 state.message = state.loading;
 
 const store = new Vuex.Store({
@@ -65,7 +73,6 @@ const store = new Vuex.Store({
   actions,
   mutations
 });
-
 
 router.beforeEach((to, from, next) => {
   store.commit('current_page', to);
